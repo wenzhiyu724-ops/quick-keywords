@@ -1,0 +1,10 @@
+{
+  "display_name": "小词匣 · Quick Keywords",
+  "loading_order": 10,
+  "js": "index.js",
+  "css": "style.css",
+  "author": "ChatGPT",
+  "version": "0.1.0",
+  "homePage": "",
+  "auto_update": false
+}
