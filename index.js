@@ -13,12 +13,12 @@
     function loadData() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return structuredClone(DEFAULTS);
+            if (!raw) return JSON.parse(JSON.stringify(DEFAULTS));
             const parsed = JSON.parse(raw);
-            if (!parsed || !Array.isArray(parsed.categories)) return structuredClone(DEFAULTS);
+            if (!parsed || !Array.isArray(parsed.categories)) return JSON.parse(JSON.stringify(DEFAULTS));
             return parsed;
         } catch (_) {
-            return structuredClone(DEFAULTS);
+            return JSON.parse(JSON.stringify(DEFAULTS));
         }
     }
 
@@ -26,13 +26,12 @@
     let activeCategory = 0;
 
     function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
     }
 
     function getComposer() {
         return document.querySelector('#send_textarea')
-            || document.querySelector('textarea[aria-label*="message" i]')
-            || document.querySelector('textarea');
+            ;
     }
 
     function appendKeyword(keyword) {
@@ -46,8 +45,8 @@
         const next = current + separator + keyword;
         const setter = Object.getOwnPropertyDescriptor(
             window.HTMLTextAreaElement.prototype, 'value'
-        )?.set;
-        if (setter) setter.call(input, next);
+        );
+        if (setter && setter.set) setter.set.call(input, next);
         else input.value = next;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -150,8 +149,15 @@
         close.addEventListener('click', () => { panel.hidden = true; });
         root.appendChild(panel);
         document.body.appendChild(root);
+        root.style.setProperty('display', 'block', 'important');
+        root.style.setProperty('position', 'fixed', 'important');
+        root.style.setProperty('z-index', '2147483646', 'important');
+        launcher.style.setProperty('display', 'block', 'important');
+        launcher.style.setProperty('visibility', 'visible', 'important');
+        launcher.style.setProperty('opacity', '1', 'important');
 
         makeDraggable(root, launcher);
+        console.info('[小词匣] mounted');
     }
 
     function makeDraggable(root, handle) {
@@ -164,10 +170,10 @@
             const rect = root.getBoundingClientRect();
             left = rect.left;
             top = rect.top;
-            handle.setPointerCapture?.(event.pointerId);
+            if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
         });
         handle.addEventListener('pointermove', (event) => {
-            if (!handle.hasPointerCapture?.(event.pointerId)) return;
+            if (!handle.hasPointerCapture || !handle.hasPointerCapture(event.pointerId)) return;
             const dx = event.clientX - startX;
             const dy = event.clientY - startY;
             if (Math.abs(dx) + Math.abs(dy) > 8) dragging = true;
